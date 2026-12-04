@@ -5,7 +5,7 @@ import math
 import re
 from collections.abc import Collection, Generator, Mapping
 from dataclasses import dataclass
-from typing import Any, Union
+from typing import Any
 
 import httpx
 
@@ -14,7 +14,7 @@ from ._version import __version__
 
 DEFAULT_TIMEOUT = 30.0
 
-Query = Mapping[str, Union[str, int, float, bool, None]]
+Query = Mapping[str, str | int | float | bool | None]
 
 
 @dataclass

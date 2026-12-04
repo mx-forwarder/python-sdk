@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import TypedDict, Union
+from typing import TypedDict
 
 LinkKind = str
 """One of verify, magic_link, reset, invite, token, unsubscribe, other (the API may add more)."""
@@ -62,4 +62,4 @@ class IngestResult(TypedDict):
 
 
 # A datetime (naive = local time), epoch seconds, an ISO-8601 string, or an API `next` cursor.
-Since = Union[datetime, int, float, str]
+Since = datetime | int | float | str

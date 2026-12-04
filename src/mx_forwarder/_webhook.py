@@ -5,8 +5,7 @@ import hmac
 import math
 import re
 import time
-from collections.abc import Mapping
-from typing import Callable
+from collections.abc import Callable, Mapping
 
 DELIVERY_ID_HEADER = "X-MailForwarder-Delivery-ID"
 TIMESTAMP_HEADER = "X-MailForwarder-Timestamp"

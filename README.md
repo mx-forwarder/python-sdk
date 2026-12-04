@@ -3,7 +3,7 @@
 Email testing for end-to-end tests, on [MX Forwarder](https://mx-forwarder.com) test inboxes. Trigger a flow that sends email, wait for it, read the OTP code or magic link, or assert that nothing was sent. Also verifies MX Forwarder webhook signatures.
 
 - Sync client on `httpx`, the only runtime dependency. Fully typed (`py.typed`).
-- Python 3.9+.
+- Python 3.10+.
 - Full guide: https://mx-forwarder.com/docs/testing
 
 ```sh

@@ -5,10 +5,10 @@ import json
 import math
 import re
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Any, Callable, Union
+from typing import Any, Union
 from urllib.parse import quote
 
 import httpx

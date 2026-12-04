@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Callable, Union
+from typing import Any
 
 import httpx
 
@@ -35,7 +36,7 @@ class Reply:
     headers: dict[str, str] = field(default_factory=dict)
 
 
-Step = Union[Reply, Callable[[Req], Reply]]
+Step = Reply | Callable[[Req], Reply]
 
 
 class Clock:
