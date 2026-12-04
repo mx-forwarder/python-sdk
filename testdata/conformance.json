@@ -1,0 +1,746 @@
+{
+  "$comment": "Shared by the MX Forwarder SDKs. Every SDK runs these cases; keep the copies identical.",
+  "version": 1,
+  "webhook": {
+    "headers": {
+      "delivery_id": "X-MailForwarder-Delivery-ID",
+      "timestamp": "X-MailForwarder-Timestamp",
+      "signature": "X-MailForwarder-Signature-V2"
+    },
+    "tolerance_seconds": 300,
+    "signed_content": "{delivery_id}.{timestamp}.{raw body}, HMAC-SHA256 with the webhook secret, lowercase hex, sent as v2=<hex>; comma-separated, one entry per signing secret",
+    "cases": [
+      {
+        "name": "valid",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "1764800000",
+        "now": 1764800000,
+        "secret": "whsec_current",
+        "signature": "v2=53c41a6f76044998ba6be8c5e31c7c2dff38c44905475e7732b568003ad07ce2",
+        "valid": true
+      },
+      {
+        "name": "rotation: previous secret listed first",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "1764800000",
+        "now": 1764800000,
+        "secret": "whsec_current",
+        "signature": "v2=67ea419ea35eccf4a1ebc1178efea2015326579778490925d2ed3d8d9eb2d4b1,v2=53c41a6f76044998ba6be8c5e31c7c2dff38c44905475e7732b568003ad07ce2",
+        "valid": true
+      },
+      {
+        "name": "rotation: receiver still on the previous secret",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "1764800000",
+        "now": 1764800000,
+        "secret": "whsec_previous",
+        "signature": "v2=53c41a6f76044998ba6be8c5e31c7c2dff38c44905475e7732b568003ad07ce2,v2=67ea419ea35eccf4a1ebc1178efea2015326579778490925d2ed3d8d9eb2d4b1",
+        "valid": true
+      },
+      {
+        "name": "spaces around entries",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "1764800000",
+        "now": 1764800000,
+        "secret": "whsec_current",
+        "signature": " v2=67ea419ea35eccf4a1ebc1178efea2015326579778490925d2ed3d8d9eb2d4b1 ,  v2=53c41a6f76044998ba6be8c5e31c7c2dff38c44905475e7732b568003ad07ce2 ",
+        "valid": true
+      },
+      {
+        "name": "binary body",
+        "body_base64": "/wD+gEE=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "1764800000",
+        "now": 1764800000,
+        "secret": "whsec_current",
+        "signature": "v2=f56487663a64b61e632a977e4b72aa9c50c4d0e04ec830227e848a4b5aca2796",
+        "valid": true
+      },
+      {
+        "name": "empty body",
+        "body_base64": "",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "1764800000",
+        "now": 1764800000,
+        "secret": "whsec_current",
+        "signature": "v2=e3c152d33aa757490f8450e294e15f005b10441ccb2341a956b5d96adc8f5e0b",
+        "valid": true
+      },
+      {
+        "name": "wrong secret",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "1764800000",
+        "now": 1764800000,
+        "secret": "whsec_other",
+        "signature": "v2=53c41a6f76044998ba6be8c5e31c7c2dff38c44905475e7732b568003ad07ce2",
+        "valid": false
+      },
+      {
+        "name": "tampered body",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgMDAwMDAwIn0=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "1764800000",
+        "now": 1764800000,
+        "secret": "whsec_current",
+        "signature": "v2=53c41a6f76044998ba6be8c5e31c7c2dff38c44905475e7732b568003ad07ce2",
+        "valid": false
+      },
+      {
+        "name": "other delivery id",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "dl_other",
+        "timestamp": "1764800000",
+        "now": 1764800000,
+        "secret": "whsec_current",
+        "signature": "v2=53c41a6f76044998ba6be8c5e31c7c2dff38c44905475e7732b568003ad07ce2",
+        "valid": false
+      },
+      {
+        "name": "timestamp 300 s old",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "1764800000",
+        "now": 1764800300,
+        "secret": "whsec_current",
+        "signature": "v2=53c41a6f76044998ba6be8c5e31c7c2dff38c44905475e7732b568003ad07ce2",
+        "valid": true
+      },
+      {
+        "name": "timestamp 301 s old",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "1764800000",
+        "now": 1764800301,
+        "secret": "whsec_current",
+        "signature": "v2=53c41a6f76044998ba6be8c5e31c7c2dff38c44905475e7732b568003ad07ce2",
+        "valid": false
+      },
+      {
+        "name": "timestamp 300.5 s old (fractional clock)",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "1764800000",
+        "now": 1764800300.5,
+        "secret": "whsec_current",
+        "signature": "v2=53c41a6f76044998ba6be8c5e31c7c2dff38c44905475e7732b568003ad07ce2",
+        "valid": false
+      },
+      {
+        "name": "missing delivery id",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "",
+        "timestamp": "1764800000",
+        "now": 1764800000,
+        "secret": "whsec_current",
+        "signature": "v2=5c698d424432dd637d44159aba360d588e36a93de2eb1540e7f5e87ff91a5e9c",
+        "valid": false
+      },
+      {
+        "name": "timestamp 300 s ahead",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "1764800000",
+        "now": 1764799700,
+        "secret": "whsec_current",
+        "signature": "v2=53c41a6f76044998ba6be8c5e31c7c2dff38c44905475e7732b568003ad07ce2",
+        "valid": true
+      },
+      {
+        "name": "timestamp 301 s ahead",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "1764800000",
+        "now": 1764799699,
+        "secret": "whsec_current",
+        "signature": "v2=53c41a6f76044998ba6be8c5e31c7c2dff38c44905475e7732b568003ad07ce2",
+        "valid": false
+      },
+      {
+        "name": "non-numeric timestamp",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "1764800000.5",
+        "now": 1764800000,
+        "secret": "whsec_current",
+        "signature": "v2=7ad74010f5f6f78854dc8fdb41ccb9bc3c82efa492b2ea66be7b32261d585499",
+        "valid": false
+      },
+      {
+        "name": "negative timestamp",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "-1",
+        "now": -1,
+        "secret": "whsec_current",
+        "signature": "v2=90da388b30244cbcab7a828ac80a1aab48495245370ab19c679cedc9ccefb593",
+        "valid": false
+      },
+      {
+        "name": "missing timestamp",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "",
+        "now": 1764800000,
+        "secret": "whsec_current",
+        "signature": "v2=2981385adea2638d68e525d0643ae933e702c9cbe8a15e584ba639d7018e707a",
+        "valid": false
+      },
+      {
+        "name": "empty secret",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "1764800000",
+        "now": 1764800000,
+        "secret": "",
+        "signature": "v2=c7f4c97a204dc5770debf7d3b86dec86b96989fe7054cd66821d6b921bd03b3c",
+        "valid": false
+      },
+      {
+        "name": "missing signature header",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "1764800000",
+        "now": 1764800000,
+        "secret": "whsec_current",
+        "signature": "",
+        "valid": false
+      },
+      {
+        "name": "entry without v2= prefix",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "1764800000",
+        "now": 1764800000,
+        "secret": "whsec_current",
+        "signature": "53c41a6f76044998ba6be8c5e31c7c2dff38c44905475e7732b568003ad07ce2",
+        "valid": false
+      },
+      {
+        "name": "v1 prefix",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "1764800000",
+        "now": 1764800000,
+        "secret": "whsec_current",
+        "signature": "v1=53c41a6f76044998ba6be8c5e31c7c2dff38c44905475e7732b568003ad07ce2",
+        "valid": false
+      },
+      {
+        "name": "uppercase hex",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "1764800000",
+        "now": 1764800000,
+        "secret": "whsec_current",
+        "signature": "v2=53C41A6F76044998BA6BE8C5E31C7C2DFF38C44905475E7732B568003AD07CE2",
+        "valid": false
+      },
+      {
+        "name": "truncated signature",
+        "body_base64": "eyJpZCI6ImVtXzEyMyIsInN1YmplY3QiOiJZb3VyIGNvZGUgaXMgNDgyOTEzIn0=",
+        "delivery_id": "dl_01JB8Z5X",
+        "timestamp": "1764800000",
+        "now": 1764800000,
+        "secret": "whsec_current",
+        "signature": "v2=53c41a6f76044998ba6be8c5e31c7c2dff38c44905475e7732b568003ad07c",
+        "valid": false
+      }
+    ]
+  },
+  "tags": {
+    "pattern": "^[a-z0-9._-]{1,64}$",
+    "valid": [
+      "a",
+      "signup-1",
+      "ci.run_42",
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "0"
+    ],
+    "invalid": [
+      "",
+      "Signup",
+      "a b",
+      "a+b",
+      "é",
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "a/b",
+      "a@b"
+    ]
+  },
+  "tag_of_address": [
+    {
+      "address": "qa-7f3k2+signup-1@mx-inbox.dev",
+      "tag": "signup-1"
+    },
+    {
+      "address": "qa-7f3k2+Signup@mx-inbox.dev",
+      "tag": "signup"
+    },
+    {
+      "address": "qa-7f3k2@mx-inbox.dev",
+      "tag": null
+    },
+    {
+      "address": "qa+a+b@mx-inbox.dev",
+      "tag": "a+b"
+    },
+    {
+      "address": "qa+x",
+      "tag": "x"
+    }
+  ],
+  "get_code": [
+    {
+      "name": "first extracted code",
+      "email": {
+        "id": "em_1",
+        "address_id": "adr_1",
+        "tag": null,
+        "subject": null,
+        "text_body": null,
+        "codes": [
+          "482913",
+          "1234"
+        ],
+        "links": []
+      },
+      "expected": "482913"
+    },
+    {
+      "name": "no code",
+      "email": {
+        "id": "em_1",
+        "address_id": "adr_1",
+        "tag": null,
+        "subject": "Welcome",
+        "text_body": null,
+        "codes": [],
+        "links": []
+      },
+      "error": true
+    },
+    {
+      "name": "pattern picks an extracted code",
+      "email": {
+        "id": "em_1",
+        "address_id": "adr_1",
+        "tag": null,
+        "subject": null,
+        "text_body": null,
+        "codes": [
+          "482913",
+          "AB12CD"
+        ],
+        "links": []
+      },
+      "pattern": "^[A-Z]{2}[0-9]{2}[A-Z]{2}$",
+      "expected": "AB12CD"
+    },
+    {
+      "name": "pattern falls back to the subject, group 1",
+      "email": {
+        "id": "em_1",
+        "address_id": "adr_1",
+        "tag": null,
+        "subject": "Use code: XK-42-QP",
+        "text_body": null,
+        "codes": [
+          "4242"
+        ],
+        "links": []
+      },
+      "pattern": "code: ([A-Z0-9-]+)",
+      "expected": "XK-42-QP"
+    },
+    {
+      "name": "pattern falls back to the text body, whole match",
+      "email": {
+        "id": "em_1",
+        "address_id": "adr_1",
+        "tag": null,
+        "subject": null,
+        "text_body": "Your PIN is 9 9 1 2",
+        "codes": [],
+        "links": []
+      },
+      "pattern": "\\d \\d \\d \\d",
+      "expected": "9 9 1 2"
+    },
+    {
+      "name": "group 1 did not take part: whole match",
+      "email": {
+        "id": "em_1",
+        "address_id": "adr_1",
+        "tag": null,
+        "subject": "PIN 1234",
+        "text_body": null,
+        "codes": [],
+        "links": []
+      },
+      "pattern": "code: ([0-9]+)|PIN [0-9]+",
+      "expected": "PIN 1234"
+    },
+    {
+      "name": "pattern matches nothing",
+      "email": {
+        "id": "em_1",
+        "address_id": "adr_1",
+        "tag": null,
+        "subject": "Hi",
+        "text_body": "nothing",
+        "codes": [
+          "1234"
+        ],
+        "links": []
+      },
+      "pattern": "^[A-Z]{8}$",
+      "error": true
+    }
+  ],
+  "get_link": [
+    {
+      "name": "default: first action link",
+      "email": {
+        "id": "em_1",
+        "address_id": "adr_1",
+        "tag": null,
+        "subject": null,
+        "text_body": null,
+        "codes": [],
+        "links": [
+          {
+            "url": "https://app.example.com/unsubscribe?u=1",
+            "text": "Unsubscribe",
+            "action": false,
+            "kind": "unsubscribe"
+          },
+          {
+            "url": "https://app.example.com/verify?token=abc",
+            "text": "Verify your email",
+            "action": true,
+            "kind": "verify"
+          },
+          {
+            "url": "https://app.example.com/login/magic?t=xyz",
+            "text": "Sign in",
+            "action": true,
+            "kind": "magic_link"
+          },
+          {
+            "url": "https://docs.example.com/help",
+            "text": "Help center",
+            "action": false,
+            "kind": "other"
+          }
+        ]
+      },
+      "expected": "https://app.example.com/verify?token=abc"
+    },
+    {
+      "name": "url contains",
+      "email": {
+        "id": "em_1",
+        "address_id": "adr_1",
+        "tag": null,
+        "subject": null,
+        "text_body": null,
+        "codes": [],
+        "links": [
+          {
+            "url": "https://app.example.com/unsubscribe?u=1",
+            "text": "Unsubscribe",
+            "action": false,
+            "kind": "unsubscribe"
+          },
+          {
+            "url": "https://app.example.com/verify?token=abc",
+            "text": "Verify your email",
+            "action": true,
+            "kind": "verify"
+          },
+          {
+            "url": "https://app.example.com/login/magic?t=xyz",
+            "text": "Sign in",
+            "action": true,
+            "kind": "magic_link"
+          },
+          {
+            "url": "https://docs.example.com/help",
+            "text": "Help center",
+            "action": false,
+            "kind": "other"
+          }
+        ]
+      },
+      "match": {
+        "url": "/login/"
+      },
+      "expected": "https://app.example.com/login/magic?t=xyz"
+    },
+    {
+      "name": "url pattern",
+      "email": {
+        "id": "em_1",
+        "address_id": "adr_1",
+        "tag": null,
+        "subject": null,
+        "text_body": null,
+        "codes": [],
+        "links": [
+          {
+            "url": "https://app.example.com/unsubscribe?u=1",
+            "text": "Unsubscribe",
+            "action": false,
+            "kind": "unsubscribe"
+          },
+          {
+            "url": "https://app.example.com/verify?token=abc",
+            "text": "Verify your email",
+            "action": true,
+            "kind": "verify"
+          },
+          {
+            "url": "https://app.example.com/login/magic?t=xyz",
+            "text": "Sign in",
+            "action": true,
+            "kind": "magic_link"
+          },
+          {
+            "url": "https://docs.example.com/help",
+            "text": "Help center",
+            "action": false,
+            "kind": "other"
+          }
+        ]
+      },
+      "match": {
+        "url_pattern": "help$"
+      },
+      "expected": "https://docs.example.com/help"
+    },
+    {
+      "name": "kind",
+      "email": {
+        "id": "em_1",
+        "address_id": "adr_1",
+        "tag": null,
+        "subject": null,
+        "text_body": null,
+        "codes": [],
+        "links": [
+          {
+            "url": "https://app.example.com/unsubscribe?u=1",
+            "text": "Unsubscribe",
+            "action": false,
+            "kind": "unsubscribe"
+          },
+          {
+            "url": "https://app.example.com/verify?token=abc",
+            "text": "Verify your email",
+            "action": true,
+            "kind": "verify"
+          },
+          {
+            "url": "https://app.example.com/login/magic?t=xyz",
+            "text": "Sign in",
+            "action": true,
+            "kind": "magic_link"
+          },
+          {
+            "url": "https://docs.example.com/help",
+            "text": "Help center",
+            "action": false,
+            "kind": "other"
+          }
+        ]
+      },
+      "match": {
+        "kind": "magic_link"
+      },
+      "expected": "https://app.example.com/login/magic?t=xyz"
+    },
+    {
+      "name": "text contains, case-insensitive",
+      "email": {
+        "id": "em_1",
+        "address_id": "adr_1",
+        "tag": null,
+        "subject": null,
+        "text_body": null,
+        "codes": [],
+        "links": [
+          {
+            "url": "https://app.example.com/unsubscribe?u=1",
+            "text": "Unsubscribe",
+            "action": false,
+            "kind": "unsubscribe"
+          },
+          {
+            "url": "https://app.example.com/verify?token=abc",
+            "text": "Verify your email",
+            "action": true,
+            "kind": "verify"
+          },
+          {
+            "url": "https://app.example.com/login/magic?t=xyz",
+            "text": "Sign in",
+            "action": true,
+            "kind": "magic_link"
+          },
+          {
+            "url": "https://docs.example.com/help",
+            "text": "Help center",
+            "action": false,
+            "kind": "other"
+          }
+        ]
+      },
+      "match": {
+        "text": "unsubscribe"
+      },
+      "expected": "https://app.example.com/unsubscribe?u=1"
+    },
+    {
+      "name": "text pattern",
+      "email": {
+        "id": "em_1",
+        "address_id": "adr_1",
+        "tag": null,
+        "subject": null,
+        "text_body": null,
+        "codes": [],
+        "links": [
+          {
+            "url": "https://app.example.com/unsubscribe?u=1",
+            "text": "Unsubscribe",
+            "action": false,
+            "kind": "unsubscribe"
+          },
+          {
+            "url": "https://app.example.com/verify?token=abc",
+            "text": "Verify your email",
+            "action": true,
+            "kind": "verify"
+          },
+          {
+            "url": "https://app.example.com/login/magic?t=xyz",
+            "text": "Sign in",
+            "action": true,
+            "kind": "magic_link"
+          },
+          {
+            "url": "https://docs.example.com/help",
+            "text": "Help center",
+            "action": false,
+            "kind": "other"
+          }
+        ]
+      },
+      "match": {
+        "text_pattern": "^Sign"
+      },
+      "expected": "https://app.example.com/login/magic?t=xyz"
+    },
+    {
+      "name": "action false",
+      "email": {
+        "id": "em_1",
+        "address_id": "adr_1",
+        "tag": null,
+        "subject": null,
+        "text_body": null,
+        "codes": [],
+        "links": [
+          {
+            "url": "https://app.example.com/unsubscribe?u=1",
+            "text": "Unsubscribe",
+            "action": false,
+            "kind": "unsubscribe"
+          },
+          {
+            "url": "https://app.example.com/verify?token=abc",
+            "text": "Verify your email",
+            "action": true,
+            "kind": "verify"
+          },
+          {
+            "url": "https://app.example.com/login/magic?t=xyz",
+            "text": "Sign in",
+            "action": true,
+            "kind": "magic_link"
+          },
+          {
+            "url": "https://docs.example.com/help",
+            "text": "Help center",
+            "action": false,
+            "kind": "other"
+          }
+        ]
+      },
+      "match": {
+        "action": false
+      },
+      "expected": "https://app.example.com/unsubscribe?u=1"
+    },
+    {
+      "name": "kind and text must both match",
+      "email": {
+        "id": "em_1",
+        "address_id": "adr_1",
+        "tag": null,
+        "subject": null,
+        "text_body": null,
+        "codes": [],
+        "links": [
+          {
+            "url": "https://app.example.com/unsubscribe?u=1",
+            "text": "Unsubscribe",
+            "action": false,
+            "kind": "unsubscribe"
+          },
+          {
+            "url": "https://app.example.com/verify?token=abc",
+            "text": "Verify your email",
+            "action": true,
+            "kind": "verify"
+          },
+          {
+            "url": "https://app.example.com/login/magic?t=xyz",
+            "text": "Sign in",
+            "action": true,
+            "kind": "magic_link"
+          },
+          {
+            "url": "https://docs.example.com/help",
+            "text": "Help center",
+            "action": false,
+            "kind": "other"
+          }
+        ]
+      },
+      "match": {
+        "kind": "verify",
+        "text": "sign in"
+      },
+      "error": true
+    },
+    {
+      "name": "no links",
+      "email": {
+        "id": "em_1",
+        "address_id": "adr_1",
+        "tag": null,
+        "subject": null,
+        "text_body": null,
+        "codes": [],
+        "links": []
+      },
+      "error": true
+    }
+  ]
+}
